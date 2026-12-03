@@ -79,7 +79,7 @@ PREFIX pdbo: <http://rdf.wwpdb.org/schema/pdbx-with-vrptx-v50.owl#>
 PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX tax: <http://identifiers.org/taxonomy/>
 SELECT DISTINCT ?id
-FROM <http://rdfportal.org/dataset/pdbj>
+FROM <http://rdfportal.org/dataset/pdb>
 WHERE{
  [] a pdbo:datablock ;
     dct:identifier ?id ;
@@ -222,28 +222,34 @@ PREFIX owl: <http://www.w3.org/2002/07/owl#>
 PREFIX terms: <http://med2rdf.org/gwascatalog/terms/>
 PREFIX gvo: <http://genome-variation.org/resource#>
 PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX cvo:  <http://purl.jp/bio/10/clinvar/>
 SELECT DISTINCT ?id
 FROM <http://togovar.org/efo>
 FROM <http://togovar.org/gwas-catalog>
 FROM <http://togovar.org/variant/annotation/ensembl>
 FROM <http://togovar.org/variant>
-FROM <http://togovar.org/variant/annotation/clinvar>
-#FROM <http://togovar.org/clinvar>
+FROM <http://togovar.org/clinvar>
 WHERE {
-  GRAPH <http://togovar.org/variant>{
-    ?togovar dct:identifier ?id.
-  }
   {
-    [] terms:mapped_trait_uri/rdfs:subClassOf* efo:EFO_0000001 ;
-       rdfs:seeAlso _:dbsnp .
+    GRAPH <http://togovar.org/variant> {
+      ?togovar dct:identifier ?id .
+    }
     GRAPH <http://togovar.org/variant/annotation/ensembl> {
       ?togovar rdfs:seeAlso _:dbsnp .
     }
+    [] terms:mapped_trait_uri/rdfs:subClassOf* efo:EFO_0000001 ;
+                              rdfs:seeAlso _:dbsnp .
   } UNION {
-    GRAPH <http://togovar.org/variant/annotation/clinvar> {
-      ?togovar  dct:identifier ?rs_id .
+    GRAPH <http://togovar.org/variant> {
+      ?togovar dct:identifier ?id ;
+               dct:identifier ?var_id .
+      BIND(IRI(CONCAT("http://ncbi.nlm.nih.gov/clinvar/variation/", ?var_id)) AS ?clinvar)
+    }
+    GRAPH <http://togovar.org/clinvar> {
+      ?clinvar a cvo:VariationArchiveType .
     }
   }
+  FILTER (REGEX (?id, "^tgv"))
 }`;
   }
   return {endpoint: endpoint, query: query}; 
